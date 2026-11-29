@@ -150,7 +150,8 @@
             @if (screen.listError()) {
               <p class="error" role="alert">{{ screen.listError() }}</p>
             } @else {
-              <app-table>
+              <noah-table variant="list" style="--noah-table-row-height: 64px"
+                [style.--noah-table-page-size]="screen.pageSize()">
                 <table aria-label="員工名冊">
                   <thead>
                     <tr>
@@ -164,14 +165,14 @@
                   </thead>
                   <tbody>
                     @if (screen.loading()) {
-                      <tr class="is-fill">
+                      <tr class="is-empty">
                         <td [attr.colspan]="screen.listColumnCount()">
                           <noah-spinner label="讀取員工中" />
                         </td>
                       </tr>
                     } @else if (screen.accounts().length === 0) {
-                      <tr class="is-fill">
-                        <td [attr.colspan]="screen.listColumnCount()">沒有符合的員工。</td>
+                      <tr class="is-empty">
+                        <td class="u-text-secondary" [attr.colspan]="screen.listColumnCount()">沒有符合的員工。</td>
                       </tr>
                     } @else {
                       @for (account of screen.accounts(); track account.employeeNumber) {
@@ -198,14 +199,14 @@
                         </tr>
                       }
                       @for (blank of screen.listBlankRows(); track blank) {
-                        <tr class="is-blank">
+                        <tr class="is-blank" aria-hidden="true">
                           <td [attr.colspan]="screen.listColumnCount()"></td>
                         </tr>
                       }
                     }
                   </tbody>
                 </table>
-              </app-table>
+              </noah-table>
             }
             <noah-pager
               [page]="screen.listPage()"

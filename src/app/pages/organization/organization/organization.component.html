@@ -25,7 +25,7 @@
           } @else if (screen.departments().length === 0) {
             <p class="empty">還沒有部門。</p>
           } @else {
-            <app-table>
+            <noah-table variant="list">
               <table aria-label="部門">
                 <thead>
                   <tr>
@@ -53,7 +53,7 @@
                   }
                 </tbody>
               </table>
-            </app-table>
+            </noah-table>
           }
     </main>
     @if (screen.departmentEditor()) {

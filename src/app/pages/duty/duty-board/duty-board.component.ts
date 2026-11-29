@@ -5,9 +5,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { NoahButtonComponent, NoahDatePickerComponent, NoahIconButtonComponent, NoahInputComponent, NoahSelectComponent } from '@dandy1103/ui';
+import { NoahButtonComponent, NoahDatePickerComponent, NoahIconButtonComponent, NoahInputComponent, NoahSelectComponent, NoahTableComponent } from '@dandy1103/ui';
 import type { NoahSelectOption } from '@dandy1103/ui';
-import { TableComponent } from '../../../shared/table/table.component';
 import { HRM_ROOT, type DutyKind } from '../../../core/hrm-location';
 
 interface PersonOption {
@@ -36,7 +35,7 @@ interface DutyRecord {
 @Component({
   selector: 'app-duty-board',
   standalone: true,
-  imports: [ReactiveFormsModule, NoahButtonComponent, NoahIconButtonComponent, NoahInputComponent, NoahDatePickerComponent, NoahSelectComponent, TableComponent],
+  imports: [ReactiveFormsModule, NoahButtonComponent, NoahIconButtonComponent, NoahInputComponent, NoahDatePickerComponent, NoahSelectComponent, NoahTableComponent],
   templateUrl: './duty-board.component.html',
   styleUrl: './duty-board.component.scss',
 })

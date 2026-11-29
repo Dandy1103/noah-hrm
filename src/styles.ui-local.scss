@@ -1,7 +1,6 @@
 @use 'sass:meta';
 @use '../../noah-ui/projects/ui/styles/controls';
 
-// Utility defaults yield to the Shell's unlayered theme.
 @layer noah-utilities {
   @include meta.load-css('../../noah-ui/projects/ui/styles/utilities');
 }
@@ -11,8 +10,6 @@ body {
   margin: 0;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-family: Inter, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  font-size: 16px;
 }
 
 :focus-visible:not(input.noah-input) {
@@ -31,7 +28,6 @@ body {
   border-radius: 4px;
   background: var(--color-primary);
   color: var(--color-surface-raised);
-  font-size: 16px;
   box-shadow: var(--shadow-md);
   white-space: nowrap;
 }

@@ -68,7 +68,7 @@
 } @else if (records().length === 0) {
   <p class="empty">還沒有{{ title() }}紀錄。</p>
 } @else {
-  <app-table>
+  <noah-table variant="list">
     <table [attr.aria-label]="title()">
       <thead>
         <tr>
@@ -116,7 +116,7 @@
                 <td>{{ record.displayName }}</td>
                 <td>{{ shown(record.clockIn) }}</td>
                 <td>{{ shown(record.clockOut) }}</td>
-                <td>{{ shown(record.note) }}</td>
+                <td class="duty-note">{{ shown(record.note) }}</td>
               }
               @case ('leave') {
                 <td>{{ record.displayName }}</td>
@@ -124,7 +124,7 @@
                 <td>{{ formatDate(record.startsOn) }}</td>
                 <td>{{ formatDate(record.endsOn) }}</td>
                 <td>{{ leaveLength(record) }}</td>
-                <td>{{ shown(record.note) }}</td>
+                <td class="duty-note">{{ shown(record.note) }}</td>
               }
               @case ('overtime') {
                 <td>{{ formatDate(record.workDate) }}</td>
@@ -132,14 +132,14 @@
                 <td>{{ shown(record.startsAt) }}</td>
                 <td>{{ shown(record.endsAt) }}</td>
                 <td>{{ overtimeLength(record) }}</td>
-                <td>{{ shown(record.reason) }}</td>
+                <td class="duty-note">{{ shown(record.reason) }}</td>
               }
               @case ('trip') {
                 <td>{{ record.displayName }}</td>
                 <td>{{ shown(record.place) }}</td>
                 <td>{{ formatDate(record.startsOn) }}</td>
                 <td>{{ formatDate(record.endsOn) }}</td>
-                <td>{{ shown(record.reason) }}</td>
+                <td class="duty-note">{{ shown(record.reason) }}</td>
               }
             }
             <td>
@@ -152,7 +152,7 @@
         }
       </tbody>
     </table>
-  </app-table>
+  </noah-table>
   @if (records().length === 200) {
     <p class="hint">顯示最近 200 筆。</p>
   }
