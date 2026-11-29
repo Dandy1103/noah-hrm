@@ -9,7 +9,7 @@ import { HrmRoute } from './hrm-route';
   standalone: true,
   imports: [RouterOutlet, NoahDialogComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
+  host: { class: 'u-block' },
 })
 export class AppComponent {
   readonly screen = inject(HrmAccess);

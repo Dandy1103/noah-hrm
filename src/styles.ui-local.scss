@@ -1,33 +1,4 @@
-@use 'sass:meta';
+@use '../../noah-ui/projects/ui/styles/reset';
 @use '../../noah-ui/projects/ui/styles/controls';
-
-@layer noah-utilities {
-  @include meta.load-css('../../noah-ui/projects/ui/styles/utilities');
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-}
-
-:focus-visible:not(input.noah-input) {
-  outline: 2px solid var(--color-link);
-  outline-offset: 2px;
-}
-
-.toast {
-  position: fixed;
-  z-index: 30;
-  left: 50%;
-  bottom: 28px;
-  margin: 0;
-  padding: 10px 16px;
-  transform: translateX(-50%);
-  border-radius: 4px;
-  background: var(--color-primary);
-  color: var(--color-surface-raised);
-  box-shadow: var(--shadow-md);
-  white-space: nowrap;
-}
+@use '../../noah-ui/projects/ui/styles/panels';
+@use '../../noah-ui/projects/ui/styles/utilities';

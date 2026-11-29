@@ -9,7 +9,7 @@
             <noah-button type="button" size="small" variant="primary" message="新增部門" (click)="screen.openDepartmentEditor()" [disabled]="screen.saving()"></noah-button>
           </div>
           @if (screen.deleteDepartmentTarget(); as department) {
-            <section class="panel u-max-w-form">
+            <section class="noah-panel u-mb-md u-max-w-form">
               <h2>刪除 {{ department.name }}？</h2>
               <p>刪除後無法復原。仍有員工或下層部門時不能刪。</p>
               <div class="u-flex u-flex-wrap u-gap-sm">
@@ -38,7 +38,7 @@
                 <tbody>
                   @for (row of screen.organizationRows(); track row.department.departmentId) {
                     <tr>
-                      <td><span [style.margin-left.px]="row.depth * 20">{{ row.department.name }}</span></td>
+                      <td><span [noahTreeIndent]="row.depth">{{ row.department.name }}</span></td>
                       <td>{{ row.department.headName || '—' }}</td>
                       <td>{{ row.department.employeeCount }}</td>
                       <td>
@@ -60,5 +60,5 @@
       <app-department-dialog />
     }
     @if (screen.message()) {
-      <p class="toast" role="status">{{ screen.message() }}</p>
+      <p class="noah-toast" role="status">{{ screen.message() }}</p>
     }

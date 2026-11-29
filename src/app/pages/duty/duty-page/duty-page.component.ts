@@ -10,7 +10,7 @@ import { DutyBoardComponent } from '../duty-board/duty-board.component';
   standalone: true,
   imports: [NoahPageHeadingComponent, DutyBoardComponent],
   templateUrl: './duty-page.component.html',
-  styleUrl: '../../../app.component.scss',
+  host: { class: 'u-block' },
 })
 export class DutyPageComponent {
   private readonly route = inject(ActivatedRoute);

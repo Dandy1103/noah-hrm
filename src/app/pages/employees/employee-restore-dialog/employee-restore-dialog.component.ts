@@ -8,7 +8,7 @@ import { EmployeeScreen } from '../employee-screen';
   standalone: true,
   imports: [NoahButtonComponent, NoahDialogComponent, NoahInputComponent, ReactiveFormsModule],
   templateUrl: './employee-restore-dialog.component.html',
-  styleUrl: '../../../app.component.scss',
+  host: { class: 'u-block' },
 })
 export class EmployeeRestoreDialogComponent {
   readonly screen = inject(EmployeeScreen);

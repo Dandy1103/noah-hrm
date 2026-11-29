@@ -8,7 +8,7 @@ import { DepartmentScreen } from '../department-screen';
   standalone: true,
   imports: [NoahButtonComponent, NoahDialogComponent, NoahInputComponent, NoahSelectComponent, ReactiveFormsModule],
   templateUrl: './department-dialog.component.html',
-  styleUrl: '../../../app.component.scss',
+  host: { class: 'u-block' },
 })
 export class DepartmentDialogComponent {
   readonly screen = inject(DepartmentScreen);

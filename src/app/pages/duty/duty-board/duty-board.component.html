@@ -1,5 +1,5 @@
 @if (message()) {
-  <p class="toast" role="status">{{ message() }}</p>
+  <p class="noah-toast" role="status">{{ message() }}</p>
 }
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
@@ -10,7 +10,7 @@
 </div>
 
 @if (editor(); as edit) {
-  <section class="panel u-max-w-form">
+  <section class="noah-panel u-mb-md u-max-w-form">
     <h2>{{ edit === 'create' ? '新增' : '修改' }}{{ title() }}</h2>
     <form class="u-form-grid" [formGroup]="form" (ngSubmit)="save()">
       <noah-select label="員工" formControlName="employeeNumber" [options]="staffSelectOptions()" />
@@ -51,7 +51,7 @@
 }
 
 @if (deleteTarget(); as target) {
-  <section class="panel u-max-w-form">
+  <section class="noah-panel u-mb-md u-max-w-form">
     <h2>刪除這筆{{ title() }}？</h2>
     <p>{{ target.displayName }}，刪除後無法復原。</p>
     <div class="u-flex u-flex-wrap u-gap-sm">
@@ -116,7 +116,7 @@
                 <td>{{ record.displayName }}</td>
                 <td>{{ shown(record.clockIn) }}</td>
                 <td>{{ shown(record.clockOut) }}</td>
-                <td class="duty-note">{{ shown(record.note) }}</td>
+                <td class="noah-table-cell-wrap">{{ shown(record.note) }}</td>
               }
               @case ('leave') {
                 <td>{{ record.displayName }}</td>
@@ -124,7 +124,7 @@
                 <td>{{ formatDate(record.startsOn) }}</td>
                 <td>{{ formatDate(record.endsOn) }}</td>
                 <td>{{ leaveLength(record) }}</td>
-                <td class="duty-note">{{ shown(record.note) }}</td>
+                <td class="noah-table-cell-wrap">{{ shown(record.note) }}</td>
               }
               @case ('overtime') {
                 <td>{{ formatDate(record.workDate) }}</td>
@@ -132,14 +132,14 @@
                 <td>{{ shown(record.startsAt) }}</td>
                 <td>{{ shown(record.endsAt) }}</td>
                 <td>{{ overtimeLength(record) }}</td>
-                <td class="duty-note">{{ shown(record.reason) }}</td>
+                <td class="noah-table-cell-wrap">{{ shown(record.reason) }}</td>
               }
               @case ('trip') {
                 <td>{{ record.displayName }}</td>
                 <td>{{ shown(record.place) }}</td>
                 <td>{{ formatDate(record.startsOn) }}</td>
                 <td>{{ formatDate(record.endsOn) }}</td>
-                <td class="duty-note">{{ shown(record.reason) }}</td>
+                <td class="noah-table-cell-wrap">{{ shown(record.reason) }}</td>
               }
             }
             <td>

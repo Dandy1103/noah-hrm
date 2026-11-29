@@ -37,7 +37,6 @@ interface DutyRecord {
   standalone: true,
   imports: [ReactiveFormsModule, NoahButtonComponent, NoahIconButtonComponent, NoahInputComponent, NoahDatePickerComponent, NoahSelectComponent, NoahTableComponent],
   templateUrl: './duty-board.component.html',
-  styleUrl: './duty-board.component.scss',
 })
 export class DutyBoardComponent implements OnChanges, OnDestroy {
   private readonly http = inject(HttpClient);

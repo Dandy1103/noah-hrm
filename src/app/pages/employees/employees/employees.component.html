@@ -9,7 +9,7 @@
             <div class="u-flex u-items-start u-justify-between u-gap-md">
               <noah-page-heading class="u-min-w-0 u-flex-1" [title]="account.displayName" [breadcrumbs]="screen.breadcrumbs()">
                   <p>{{ account.employeeNumber }}</p>
-                  <span class="status" [class.status--off]="account.status === 'inactive'">{{ account.status === 'inactive' ? '已停用' : '在職' }}</span>
+                  <span class="status-tag" [attr.data-tone]="account.status === 'inactive' ? 'neutral' : 'success'">{{ account.status === 'inactive' ? '已停用' : '在職' }}</span>
                   @if (screen.canManage()) { <p class="hint">{{ screen.syncStatus(account) }}</p> }
               </noah-page-heading>
               <div class="u-flex u-shrink-0 u-gap-sm">
@@ -22,7 +22,7 @@
               </div>
             </div>
             @if (screen.disableTarget(); as target) {
-              <section class="panel">
+              <section class="noah-panel u-mb-md">
                 <h2>停用 {{ target.displayName }}？</h2>
                 <p>停用後會保留 Keycloak 帳號，但會停止登入並登出所有工作階段。員工資料與歷史紀錄會保留；之後可重新啟用登入帳號。</p>
                 <div class="u-flex u-flex-wrap u-gap-sm">
@@ -31,7 +31,7 @@
                 </div>
               </section>
             } @else {
-              <table class="file-table">
+              <table class="noah-data-table noah-data-table--key-value">
                 <tbody>
                   <tr>
                     <th scope="row">姓名</th>
@@ -79,7 +79,7 @@
               } @else if (screen.reports().length === 0) {
                 <p class="hint">沒有直屬部下。</p>
               } @else {
-                <table class="file-table file-table--list">
+                <table class="noah-data-table">
                   <thead>
                     <tr>
                       <th scope="col">員工編號</th>
@@ -92,7 +92,7 @@
                     @for (report of screen.reports(); track report.employeeNumber) {
                       <tr>
                         <td>{{ report.employeeNumber }}</td>
-                        <td><a class="person-link" [routerLink]="screen.personRoute(report)">{{ report.displayName }}</a></td>
+                        <td><a class="noah-text-link" [routerLink]="screen.personRoute(report)">{{ report.displayName }}</a></td>
                         <td>{{ report.jobTitle || '—' }}</td>
                         <td>{{ report.status === 'inactive' ? '已停用' : '在職' }}</td>
                       </tr>
@@ -106,7 +106,7 @@
               } @else if (screen.recent().length === 0) {
                 <p class="hint">還沒有出勤、請假、加班或出差。</p>
               } @else {
-                <table class="file-table file-table--list">
+                <table class="noah-data-table">
                   <thead>
                     <tr>
                       <th scope="col">類型</th>
@@ -150,8 +150,7 @@
             @if (screen.listError()) {
               <p class="error" role="alert">{{ screen.listError() }}</p>
             } @else {
-              <noah-table variant="list" style="--noah-table-row-height: 64px"
-                [style.--noah-table-page-size]="screen.pageSize()">
+              <noah-table variant="list" density="comfortable" [rowsPerPage]="screen.pageSize()">
                 <table aria-label="員工名冊">
                   <thead>
                     <tr>
@@ -180,17 +179,17 @@
                           <td>{{ account.employeeNumber }}</td>
                           <td>
                             @if (screen.canManage()) {
-                              <a class="person-link" [routerLink]="screen.personRoute(account)">{{ screen.personName(account) }}</a>
+                              <a class="noah-text-link" [routerLink]="screen.personRoute(account)">{{ screen.personName(account) }}</a>
                             } @else {
                               <span>{{ screen.personName(account) }}</span>
                             }
                             @if (screen.displayNote(account); as note) {
-                              <span class="person-note">（{{ note }}）</span>
+                              <span class="u-block u-text-secondary">（{{ note }}）</span>
                             }
                           </td>
                           <td>{{ account.department || '—' }}</td>
                           <td>{{ account.jobTitle || '—' }}</td>
-                          <td><span class="status" [class.status--off]="account.status === 'inactive'">{{ account.status === 'inactive' ? '已停用' : '在職' }}</span></td>
+                          <td><span class="status-tag" [attr.data-tone]="account.status === 'inactive' ? 'neutral' : 'success'">{{ account.status === 'inactive' ? '已停用' : '在職' }}</span></td>
                           @if (screen.canManage()) {
                             <td>
                               <noah-icon-button icon="edit" label="修改" (click)="screen.openEditor(account)" [disabled]="screen.saving()"></noah-icon-button>
@@ -220,5 +219,5 @@
           }
     </main>
     @if (screen.message()) {
-      <p class="toast" role="status">{{ screen.message() }}</p>
+      <p class="noah-toast" role="status">{{ screen.message() }}</p>
     }

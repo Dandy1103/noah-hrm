@@ -11,7 +11,7 @@ import { EmployeeRestoreDialogComponent } from '../employee-restore-dialog/emplo
   standalone: true,
   imports: [NoahInputComponent, NoahPageHeadingComponent, NoahButtonComponent, NoahIconButtonComponent, NoahPagerComponent, NoahSelectComponent, NoahSpinnerComponent, ReactiveFormsModule, RouterLink, NoahTableComponent, EmployeeDialogComponent, EmployeeRestoreDialogComponent],
   templateUrl: './employees.component.html',
-  styleUrl: '../../../app.component.scss',
+  host: { class: 'u-block' },
 })
 export class EmployeesComponent {
   readonly screen = inject(EmployeeScreen);
