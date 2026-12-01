@@ -1,29 +1,17 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { finalize } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HrmAccess } from './hrm-access';
+import { HrmApiService } from './hrm-api.service';
+import type { Department, PersonOption } from './hrm.model';
 
-export interface Department {
-  departmentId: number;
-  name: string;
-  parentDepartmentId: number | null;
-  parentName: string | null;
-  headEmployeeNumber: string | null;
-  headName: string | null;
-  employeeCount: number;
-}
-
-export interface PersonOption {
-  employeeNumber: string;
-  displayName: string;
-  status: 'active' | 'inactive';
-  departmentId: number | null;
-}
+export type { Department, PersonOption } from './hrm.model';
 
 @Injectable({ providedIn: 'root' })
 export class HrmDirectory {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(HrmApiService);
   private readonly access = inject(HrmAccess);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly departmentLoaded: Array<() => void> = [];
   private accountReload: (() => void) | null = null;
 
@@ -48,14 +36,16 @@ export class HrmDirectory {
   loadDepartments(): void {
     this.departmentLoading.set(true);
     this.departmentListError.set('');
-    this.http.get<Department[]>('/api/hrm/departments')
-      .pipe(finalize(() => this.departmentLoading.set(false)))
+    this.api.loadDepartments()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (departments) => {
+          this.departmentLoading.set(false);
           this.departments.set(departments);
           for (const listener of this.departmentLoaded) listener();
         },
         error: (error: HttpErrorResponse) => {
+          this.departmentLoading.set(false);
           if (error.status === 401) this.access.signIn();
           this.departmentListError.set('無法讀取部門，請稍後再試。');
         },
@@ -64,7 +54,7 @@ export class HrmDirectory {
 
   loadPeople(): void {
     this.peopleError.set('');
-    this.http.get<PersonOption[]>('/api/hrm/people').subscribe({
+    this.api.loadPeople().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (people) => this.people.set(people),
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) this.access.signIn();

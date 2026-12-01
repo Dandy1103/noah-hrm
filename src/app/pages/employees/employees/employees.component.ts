@@ -2,8 +2,9 @@ import { NoahButtonComponent, NoahIconButtonComponent, NoahInputComponent, NoahP
 import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { hrmScreenFromLocation } from '../../../core/hrm-location';
 import { EmployeeDialogComponent } from '../employee-dialog/employee-dialog.component';
-import { EmployeeScreen } from '../employee-screen';
+import { EmployeeStore } from '../employee.store';
 import { EmployeeRestoreDialogComponent } from '../employee-restore-dialog/employee-restore-dialog.component';
 
 @Component({
@@ -14,5 +15,10 @@ import { EmployeeRestoreDialogComponent } from '../employee-restore-dialog/emplo
   host: { class: 'u-block' },
 })
 export class EmployeesComponent {
-  readonly screen = inject(EmployeeScreen);
+  readonly store = inject(EmployeeStore);
+
+  constructor() {
+    this.store.loadInitial();
+    this.store.initializeRoute(hrmScreenFromLocation(), () => true);
+  }
 }

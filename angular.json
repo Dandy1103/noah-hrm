@@ -35,39 +35,12 @@
 						"rebuildDelay": 0,
 						"dev": true,
 						"port": 0
-					},
-					"configurations": {
-						"ui-local": {
-							"target": "noah-hrm:serve-original:ui-local",
-							"rebuildDelay": 0,
-							"dev": true,
-							"port": 0
-						}
 					}
 				},
 				"extract-i18n": {
 					"builder": "@angular-devkit/build-angular:extract-i18n",
 					"options": {
 						"buildTarget": "noah-hrm:build"
-					}
-				},
-				"test": {
-					"builder": "@angular-devkit/build-angular:karma",
-					"options": {
-						"polyfills": [
-							"zone.js",
-							"zone.js/testing"
-						],
-						"tsConfig": "tsconfig.spec.json",
-						"inlineStyleLanguage": "scss",
-						"assets": [
-							"src/favicon.ico",
-							"src/assets"
-						],
-						"styles": [
-							"src/styles.scss"
-						],
-						"scripts": []
 					}
 				},
 				"esbuild": {
@@ -82,10 +55,6 @@
 						],
 						"tsConfig": "tsconfig.app.json",
 						"inlineStyleLanguage": "scss",
-						"assets": [
-							"src/favicon.ico",
-							"src/assets"
-						],
 						"styles": [
 							"src/styles.scss"
 						],
@@ -115,15 +84,6 @@
 							"optimization": false,
 							"extractLicenses": false,
 							"sourceMap": true
-						},
-						"ui-local": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true,
-							"tsConfig": "tsconfig.ui-local.json",
-							"styles": [
-								"src/styles.ui-local.scss"
-							]
 						}
 					},
 					"defaultConfiguration": "production"
@@ -144,9 +104,6 @@
 						"portal": {
 							"buildTarget": "noah-hrm:build:development,portal",
 							"servePath": "/hrm/"
-						},
-						"ui-local": {
-							"buildTarget": "noah-hrm:esbuild:ui-local"
 						}
 					},
 					"defaultConfiguration": "development"

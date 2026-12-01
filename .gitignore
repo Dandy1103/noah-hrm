@@ -31,6 +31,7 @@ yarn-error.log
 
 # Miscellaneous
 /.angular/cache
+/tsconfig.federation.json
 .sass-cache/
 /connect.lock
 /coverage

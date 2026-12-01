@@ -1,7 +1,8 @@
 import { NoahButtonComponent, NoahIconButtonComponent, NoahPageHeadingComponent, NoahTableComponent, NoahTreeIndentDirective } from '@dandy1103/ui';
 import { Component, inject } from '@angular/core';
 import { DepartmentDialogComponent } from '../department-dialog/department-dialog.component';
-import { DepartmentScreen } from '../department-screen';
+import { DepartmentStore } from '../department.store';
+import { hrmScreenFromLocation } from '../../../core/hrm-location';
 
 @Component({
   selector: 'app-organization',
@@ -11,5 +12,9 @@ import { DepartmentScreen } from '../department-screen';
   host: { class: 'u-block' },
 })
 export class OrganizationComponent {
-  readonly screen = inject(DepartmentScreen);
+  readonly store = inject(DepartmentStore);
+
+  constructor() {
+    this.store.initializeRoute(hrmScreenFromLocation());
+  }
 }

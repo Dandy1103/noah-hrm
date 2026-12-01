@@ -1,12 +1,15 @@
 import type { NoahBreadcrumb, NoahSelectOption } from '@dandy1103/ui';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
 import { HrmAccess } from '../../core/hrm-access';
+import { HrmApiService } from '../../core/hrm-api.service';
 import { HrmDirectory } from '../../core/hrm-directory';
 import type { Department } from '../../core/hrm-directory';
+import type { DepartmentPayload } from '../../core/hrm.model';
 import { HRM_ROOT, hrmScreenFromLocation, type HrmView } from '../../core/hrm-location';
 
 interface OrganizationRow {
@@ -20,20 +23,10 @@ interface HeadPerson {
   status: 'active' | 'inactive';
 }
 
-interface AccountPage {
-  accounts: Array<{
-    employeeNumber: string;
-    displayName: string;
-    status: 'active' | 'inactive';
-    departmentId: number | null;
-  }>;
-  hasMore: boolean;
-  pageSize: number;
-}
-
 @Injectable({ providedIn: 'root' })
-export class DepartmentScreen {
-  private readonly http = inject(HttpClient);
+export class DepartmentStore {
+  private readonly api = inject(HrmApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
   private readonly access = inject(HrmAccess);
@@ -78,7 +71,7 @@ export class DepartmentScreen {
     this.directory.whenDepartmentsLoaded(() => this.openEditorFromRoute());
   }
 
-  show(screen: HrmView): void {
+  initializeRoute(screen: HrmView): void {
     if (screen.view === 'list') {
       this.resetEditor();
       return;
@@ -97,7 +90,7 @@ export class DepartmentScreen {
     this.presentEditor(department);
   }
 
-  leave(): void {
+  resetView(): void {
     this.resetEditor();
     this.deleteDepartmentTarget.set(null);
   }
@@ -153,14 +146,14 @@ export class DepartmentScreen {
     const editor = this.departmentEditor();
     if (!editor || this.departmentForm.invalid || this.saving()) return;
     const raw = this.departmentForm.getRawValue();
-    const body = {
+    const body: DepartmentPayload = {
       name: raw.name,
       parentDepartmentId: raw.parentDepartmentId === '' ? null : Number(raw.parentDepartmentId),
       headEmployeeNumber: raw.headEmployeeNumber.trim() || null,
     };
     const request = editor === 'create'
-      ? this.http.post('/api/hrm/departments', body)
-      : this.http.patch('/api/hrm/departments/' + editor.departmentId, body);
+      ? this.api.createDepartment(body)
+      : this.api.updateDepartment(editor.departmentId, body);
     this.mutate(request, editor === 'create' ? '已新增部門。' : '已儲存部門。', {
       400: '部門無法儲存。請確認名稱，上層部門不要選到自己或下層，主管要選現有員工。',
       409: '已經有相同名稱的部門。',
@@ -176,7 +169,7 @@ export class DepartmentScreen {
   deleteDepartment(): void {
     const department = this.deleteDepartmentTarget();
     if (!department) return;
-    this.mutate(this.http.delete('/api/hrm/departments/' + department.departmentId), '已刪除部門。', {
+    this.mutate(this.api.deleteDepartment(department.departmentId), '已刪除部門。', {
       409: '這個部門還有員工或下層部門，無法刪除。',
       404: '找不到這個部門，請重新整理。',
     });
@@ -253,7 +246,7 @@ export class DepartmentScreen {
     const found: HeadPerson[] = [];
     const seen = new Set<string>();
     const pull = (offset: number) => {
-      this.http.get<AccountPage>('/api/hrm/accounts', { params: { q: '', offset } }).subscribe({
+      this.api.loadAccounts('', offset).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (page) => {
           if (load !== this.headLoad) return;
           for (const account of page.accounts) {
@@ -297,7 +290,7 @@ export class DepartmentScreen {
     this.message.set('');
     const screen = hrmScreenFromLocation();
     const onEditorRoute = screen.section === 'organization' && (screen.view === 'new' || screen.view === 'edit');
-    request.pipe(finalize(() => this.saving.set(false))).subscribe({
+    request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.resetEditor();
         this.deleteDepartmentTarget.set(null);

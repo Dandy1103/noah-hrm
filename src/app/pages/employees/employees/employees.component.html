@@ -1,33 +1,33 @@
 <main>
-        @if (screen.error() && !screen.editor()) { <p class="error" role="alert">{{ screen.error() }}</p> }
-        @if (screen.peopleError()) {
-          <p class="error" role="alert">{{ screen.peopleError() }}</p>
+        @if (store.error() && !store.editor()) { <p class="error" role="alert">{{ store.error() }}</p> }
+        @if (store.peopleError()) {
+          <p class="error" role="alert">{{ store.peopleError() }}</p>
         }
 
-          @if (screen.selectedAccount()) {
-            @if (screen.selectedAccount(); as account) {
+          @if (store.selectedAccount()) {
+            @if (store.selectedAccount(); as account) {
             <div class="u-flex u-items-start u-justify-between u-gap-md">
-              <noah-page-heading class="u-min-w-0 u-flex-1" [title]="account.displayName" [breadcrumbs]="screen.breadcrumbs()">
+              <noah-page-heading class="u-min-w-0 u-flex-1" [title]="account.displayName" [breadcrumbs]="store.breadcrumbs()">
                   <p>{{ account.employeeNumber }}</p>
                   <span class="status-tag" [attr.data-tone]="account.status === 'inactive' ? 'neutral' : 'success'">{{ account.status === 'inactive' ? '已停用' : '在職' }}</span>
-                  @if (screen.canManage()) { <p class="hint">{{ screen.syncStatus(account) }}</p> }
+                  @if (store.canManage()) { <p class="hint">{{ store.syncStatus(account) }}</p> }
               </noah-page-heading>
               <div class="u-flex u-shrink-0 u-gap-sm">
-                <noah-icon-button icon="edit" label="修改" (click)="screen.openEditor(account)" [disabled]="screen.saving()"></noah-icon-button>
+                <noah-icon-button icon="edit" label="修改" (click)="store.openEditor(account)" [disabled]="store.saving()"></noah-icon-button>
                 @if (account.managed && !account.self && account.status === 'active') {
-                  <noah-button type="button" variant="secondary" message="停用" (click)="screen.confirmDisable(account)" [disabled]="screen.saving()"></noah-button>
+                  <noah-button type="button" variant="secondary" message="停用" (click)="store.confirmDisable(account)" [disabled]="store.saving()"></noah-button>
                 } @else if (account.managed && !account.self) {
-                  <noah-button type="button" variant="secondary" message="恢復" (click)="screen.restore(account)" [disabled]="screen.saving()"></noah-button>
+                  <noah-button type="button" variant="secondary" message="恢復" (click)="store.restore(account)" [disabled]="store.saving()"></noah-button>
                 }
               </div>
             </div>
-            @if (screen.disableTarget(); as target) {
+            @if (store.disableTarget(); as target) {
               <section class="noah-panel u-mb-md">
                 <h2>停用 {{ target.displayName }}？</h2>
                 <p>停用後會保留 Keycloak 帳號，但會停止登入並登出所有工作階段。員工資料與歷史紀錄會保留；之後可重新啟用登入帳號。</p>
                 <div class="u-flex u-flex-wrap u-gap-sm">
-                  <noah-button type="button" variant="danger" message="確認停用" (click)="screen.disable()" [disabled]="screen.saving()"></noah-button>
-                  <noah-button type="button" variant="secondary" message="取消" (click)="screen.disableTarget.set(null)" [disabled]="screen.saving()"></noah-button>
+                  <noah-button type="button" variant="danger" message="確認停用" (click)="store.disable()" [disabled]="store.saving()"></noah-button>
+                  <noah-button type="button" variant="secondary" message="取消" (click)="store.disableTarget.set(null)" [disabled]="store.saving()"></noah-button>
                 </div>
               </section>
             } @else {
@@ -35,7 +35,7 @@
                 <tbody>
                   <tr>
                     <th scope="row">姓名</th>
-                    <td colspan="3">{{ screen.personName(account) }}</td>
+                    <td colspan="3">{{ store.personName(account) }}</td>
                   </tr>
                   <tr>
                     <th scope="row">部門</th>
@@ -45,38 +45,38 @@
                   </tr>
                   <tr>
                     <th scope="row">雇用型態</th>
-                    <td>{{ screen.employmentLabel(account.employmentType) }}</td>
+                    <td>{{ store.employmentLabel(account.employmentType) }}</td>
                     <th scope="row">到職日</th>
-                    <td>{{ screen.formatDate(account.hiredOn) }}@if (account.hiredOn) {（{{ screen.tenureLabel(account.hiredOn) }}）}</td>
+                    <td>{{ store.formatDate(account.hiredOn) }}@if (account.hiredOn) {（{{ store.tenureLabel(account.hiredOn) }}）}</td>
                   </tr>
                   <tr>
                     <th scope="row">生日</th>
-                    <td>{{ screen.formatDate(account.bornOn) }}@if (screen.ageLabel(account.bornOn)) {（{{ screen.ageLabel(account.bornOn) }}）}</td>
+                    <td>{{ store.formatDate(account.bornOn) }}@if (store.ageLabel(account.bornOn)) {（{{ store.ageLabel(account.bornOn) }}）}</td>
                     <th scope="row">直屬主管</th>
                     <td>{{ account.managerName || '—' }}</td>
                   </tr>
                   <tr>
                     <th scope="row">權限</th>
-                    <td>{{ screen.roleLabel(account.role) }}</td>
+                    <td>{{ store.roleLabel(account.role) }}</td>
                     <th scope="row">電子郵件</th>
                     <td>{{ account.email || '—' }}</td>
                   </tr>
                   <tr>
                     <th scope="row">上級部門</th>
-                    <td>{{ screen.personDepartment(account)?.parentName || '—' }}</td>
+                    <td>{{ store.personDepartment(account)?.parentName || '—' }}</td>
                     <th scope="row">部門主管</th>
-                    <td>{{ screen.personDepartment(account)?.headName || '—' }}</td>
+                    <td>{{ store.personDepartment(account)?.headName || '—' }}</td>
                   </tr>
                   <tr>
                     <th scope="row">部門人數</th>
-                    <td colspan="3">{{ screen.personDepartment(account)?.employeeCount ?? '—' }}</td>
+                    <td colspan="3">{{ store.personDepartment(account)?.employeeCount ?? '—' }}</td>
                   </tr>
                 </tbody>
               </table>
               <h3>直屬部下</h3>
-              @if (screen.personLoading() && screen.reports().length === 0) {
+              @if (store.personLoading() && store.reports().length === 0) {
                 <noah-spinner label="讀取中" />
-              } @else if (screen.reports().length === 0) {
+              } @else if (store.reports().length === 0) {
                 <p class="hint">沒有直屬部下。</p>
               } @else {
                 <table class="noah-data-table">
@@ -89,10 +89,10 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (report of screen.reports(); track report.employeeNumber) {
+                    @for (report of store.reports(); track report.employeeNumber) {
                       <tr>
                         <td>{{ report.employeeNumber }}</td>
-                        <td><a class="noah-text-link" [routerLink]="screen.personRoute(report)">{{ report.displayName }}</a></td>
+                        <td><a class="noah-text-link" [routerLink]="store.personRoute(report)">{{ report.displayName }}</a></td>
                         <td>{{ report.jobTitle || '—' }}</td>
                         <td>{{ report.status === 'inactive' ? '已停用' : '在職' }}</td>
                       </tr>
@@ -101,9 +101,9 @@
                 </table>
               }
               <h3>近期</h3>
-              @if (screen.personLoading() && screen.recent().length === 0) {
+              @if (store.personLoading() && store.recent().length === 0) {
                 <noah-spinner label="讀取中" />
-              } @else if (screen.recent().length === 0) {
+              } @else if (store.recent().length === 0) {
                 <p class="hint">還沒有出勤、請假、加班或出差。</p>
               } @else {
                 <table class="noah-data-table">
@@ -115,7 +115,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (line of screen.recent(); track $index) {
+                    @for (line of store.recent(); track $index) {
                       <tr>
                         <td>{{ line.kind }}</td>
                         <td>{{ line.when }}</td>
@@ -126,31 +126,31 @@
                 </table>
               }
             }
-            @if (screen.restoreTarget()) {
+            @if (store.restoreTarget()) {
               <app-employee-restore-dialog />
             }
             }
-          } @else if (screen.selectedNumber()) {
-            <noah-page-heading title="員工資料" [breadcrumbs]="screen.breadcrumbs()" />
+          } @else if (store.selectedNumber()) {
+            <noah-page-heading title="員工資料" [breadcrumbs]="store.breadcrumbs()" />
           <p class="empty">這筆員工資料不在目前的名單裡。</p>
           } @else {
-            <noah-page-heading title="員工名冊" [breadcrumbs]="screen.breadcrumbs()" />
-            <form class="u-bar-grid u-mb-md" (ngSubmit)="screen.search()">
-              @if (screen.canManage()) {
-                <noah-select [formControl]="screen.departmentFilter" emptyLabel="全部部門" [options]="screen.departmentSelectOptions()" />
-                <noah-select [formControl]="screen.titleFilter" emptyLabel="全部職稱" [options]="screen.filteredTitleSelectOptions()" />
+            <noah-page-heading title="員工名冊" [breadcrumbs]="store.breadcrumbs()" />
+            <form class="u-bar-grid u-mb-md" (ngSubmit)="store.search()">
+              @if (store.canManage()) {
+                <noah-select [formControl]="store.departmentFilter" emptyLabel="全部部門" [options]="store.departmentSelectOptions()" />
+                <noah-select [formControl]="store.titleFilter" emptyLabel="全部職稱" [options]="store.filteredTitleSelectOptions()" />
               }
-              <noah-input [formControl]="screen.query" type="search" maxlength="100" placeholder="請輸入姓名或員工編號" ariaLabel="搜尋員工姓名或編號" />
+              <noah-input [formControl]="store.query" type="search" maxlength="100" placeholder="請輸入姓名或員工編號" ariaLabel="搜尋員工姓名或編號" />
             </form>
-            @if (screen.canManage()) {
+            @if (store.canManage()) {
               <div class="u-flex u-justify-end u-mb-sm">
-                <noah-button type="button" size="small" variant="primary" message="新增員工" (click)="screen.openEditor()" [disabled]="screen.saving()"></noah-button>
+                <noah-button type="button" size="small" variant="primary" message="新增員工" (click)="store.openEditor()" [disabled]="store.saving()"></noah-button>
               </div>
             }
-            @if (screen.listError()) {
-              <p class="error" role="alert">{{ screen.listError() }}</p>
+            @if (store.listError()) {
+              <p class="error" role="alert">{{ store.listError() }}</p>
             } @else {
-              <noah-table variant="list" density="comfortable" [rowsPerPage]="screen.pageSize()">
+              <noah-table variant="list" density="comfortable" [rowsPerPage]="store.pageSize()">
                 <table aria-label="員工名冊">
                   <thead>
                     <tr>
@@ -159,47 +159,47 @@
                       <th scope="col">部門</th>
                       <th scope="col">職稱</th>
                       <th scope="col">狀態</th>
-                      @if (screen.canManage()) { <th scope="col">操作</th> }
+                      @if (store.canManage()) { <th scope="col">操作</th> }
                     </tr>
                   </thead>
                   <tbody>
-                    @if (screen.loading()) {
+                    @if (store.loading()) {
                       <tr class="is-empty">
-                        <td [attr.colspan]="screen.listColumnCount()">
+                        <td [attr.colspan]="store.listColumnCount()">
                           <noah-spinner label="讀取員工中" />
                         </td>
                       </tr>
-                    } @else if (screen.accounts().length === 0) {
+                    } @else if (store.accounts().length === 0) {
                       <tr class="is-empty">
-                        <td class="u-text-secondary" [attr.colspan]="screen.listColumnCount()">沒有符合的員工。</td>
+                        <td class="u-text-secondary" [attr.colspan]="store.listColumnCount()">沒有符合的員工。</td>
                       </tr>
                     } @else {
-                      @for (account of screen.accounts(); track account.employeeNumber) {
+                      @for (account of store.accounts(); track account.employeeNumber) {
                         <tr>
                           <td>{{ account.employeeNumber }}</td>
                           <td>
-                            @if (screen.canManage()) {
-                              <a class="noah-text-link" [routerLink]="screen.personRoute(account)">{{ screen.personName(account) }}</a>
+                            @if (store.canManage()) {
+                              <a class="noah-text-link" [routerLink]="store.personRoute(account)">{{ store.personName(account) }}</a>
                             } @else {
-                              <span>{{ screen.personName(account) }}</span>
+                              <span>{{ store.personName(account) }}</span>
                             }
-                            @if (screen.displayNote(account); as note) {
+                            @if (store.displayNote(account); as note) {
                               <span class="u-block u-text-secondary">（{{ note }}）</span>
                             }
                           </td>
                           <td>{{ account.department || '—' }}</td>
                           <td>{{ account.jobTitle || '—' }}</td>
                           <td><span class="status-tag" [attr.data-tone]="account.status === 'inactive' ? 'neutral' : 'success'">{{ account.status === 'inactive' ? '已停用' : '在職' }}</span></td>
-                          @if (screen.canManage()) {
+                          @if (store.canManage()) {
                             <td>
-                              <noah-icon-button icon="edit" label="修改" (click)="screen.openEditor(account)" [disabled]="screen.saving()"></noah-icon-button>
+                              <noah-icon-button icon="edit" label="修改" (click)="store.openEditor(account)" [disabled]="store.saving()"></noah-icon-button>
                             </td>
                           }
                         </tr>
                       }
-                      @for (blank of screen.listBlankRows(); track blank) {
+                      @for (blank of store.listBlankRows(); track blank) {
                         <tr class="is-blank" aria-hidden="true">
-                          <td [attr.colspan]="screen.listColumnCount()"></td>
+                          <td [attr.colspan]="store.listColumnCount()"></td>
                         </tr>
                       }
                     }
@@ -208,16 +208,16 @@
               </noah-table>
             }
             <noah-pager
-              [page]="screen.listPage()"
-              [pageCount]="screen.listPageCount()"
-              [disabled]="screen.loading()"
-              (pageChange)="screen.goListPage($event)" />
+              [page]="store.listPage()"
+              [pageCount]="store.listPageCount()"
+              [disabled]="store.loading()"
+              (pageChange)="store.goListPage($event)" />
 
           }
-          @if (screen.editor()) {
+          @if (store.editor()) {
             <app-employee-dialog />
           }
     </main>
-    @if (screen.message()) {
-      <p class="noah-toast" role="status">{{ screen.message() }}</p>
+    @if (store.message()) {
+      <p class="noah-toast" role="status">{{ store.message() }}</p>
     }

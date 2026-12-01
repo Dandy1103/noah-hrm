@@ -1,74 +1,31 @@
 import type { NoahBreadcrumb, NoahSelectOption } from '@dandy1103/ui';
 import { PAGE_SIZE } from '@dandy1103/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, catchError, debounceTime, finalize, forkJoin, of } from 'rxjs';
 import { HrmAccess } from '../../core/hrm-access';
+import { HrmApiService } from '../../core/hrm-api.service';
 import { HrmDirectory } from '../../core/hrm-directory';
 import type { Department } from '../../core/hrm-directory';
+import type {
+  AccountPage,
+  DutySnippet,
+  EmployeeAccount,
+  RecentLine,
+} from '../../core/hrm.model';
 import { HRM_ROOT, hrmPageOffset, hrmPageQuery, hrmScreenFromLocation, type HrmView } from '../../core/hrm-location';
 
-interface EmployeeAccount {
-  employeeNumber: string;
-  displayName: string;
-  department: string;
-  departmentId: number | null;
-  firstName: string | null;
-  lastName: string | null;
-  email: string | null;
-  jobTitle: string | null;
-  hiredOn: string | null;
-  bornOn: string | null;
-  employmentType: string | null;
-  managerEmployeeNumber: string | null;
-  managerName: string | null;
-  role: 'admin' | 'manager' | 'employee';
-  status: 'active' | 'inactive';
-  identitySyncStatus?: 'pending' | 'synced' | 'failed' | 'unlinked' | 'disabled';
-  identitySyncError?: string | null;
-  managed: boolean;
-  editable: boolean;
-  self: boolean;
-}
-
-interface AccountPage {
-  accounts: EmployeeAccount[];
-  hasMore: boolean;
-  pageSize: number;
-  total: number;
-}
-
-interface DutySnippet {
-  employeeNumber: string;
-  workDate: string | null;
-  clockIn: string | null;
-  clockOut: string | null;
-  note: string | null;
-  leaveType: string | null;
-  startsOn: string | null;
-  endsOn: string | null;
-  startsAt: string | null;
-  endsAt: string | null;
-  reason: string | null;
-  place: string | null;
-}
-
-interface RecentLine {
-  kind: string;
-  when: string;
-  detail: string;
-}
-
 @Injectable({ providedIn: 'root' })
-export class EmployeeScreen {
-  private readonly http = inject(HttpClient);
+export class EmployeeStore {
+  private readonly api = inject(HrmApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
   private readonly access = inject(HrmAccess);
   private readonly directory = inject(HrmDirectory);
-  private readonly accountsUrl = '/api/hrm/accounts';
   private readonly openedAccount = signal<EmployeeAccount | null>(null);
   private readonly seenTitles = signal<string[]>([]);
   private listLoad = 0;
@@ -133,7 +90,7 @@ export class EmployeeScreen {
     bornOn: ['', Validators.required],
     employmentType: ['', Validators.required],
     managerEmployeeNumber: ['', Validators.pattern(/^$|^[a-z0-9][a-z0-9_-]{0,31}$/i)],
-    role: ['employee', Validators.required],
+    role: ['employee' as EmployeeAccount['role'], Validators.required],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
   });
   readonly restoreForm = this.formBuilder.group({
@@ -166,16 +123,16 @@ export class EmployeeScreen {
       this.loadAccounts(this.offset());
       this.refreshOpenedAccount();
     });
-    this.departmentFilter.valueChanges.subscribe(() => {
+    this.departmentFilter.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.syncTitleFilterToDepartment();
       this.loadAccounts(0);
     });
-    this.titleFilter.valueChanges.subscribe(() => this.loadAccounts(0));
-    this.query.valueChanges.pipe(debounceTime(300)).subscribe(() => {
+    this.titleFilter.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadAccounts(0));
+    this.query.valueChanges.pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.appliedQuery = this.query.value.trim();
       this.loadAccounts(0);
     });
-    this.form.controls.departmentId.valueChanges.subscribe(() => {
+    this.form.controls.departmentId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.syncJobTitleToDepartment();
       this.syncManagerToDepartmentHead();
     });
@@ -185,7 +142,7 @@ export class EmployeeScreen {
     this.loadAccounts(hrmPageOffset(this.pageSize()));
   }
 
-  show(screen: HrmView, current: () => boolean): void {
+  initializeRoute(screen: HrmView, isCurrentRoute: () => boolean): void {
     if (screen.view === 'list') {
       this.resetEditor();
       this.clearPerson();
@@ -200,7 +157,7 @@ export class EmployeeScreen {
     const known = this.accounts().find((account) => account.employeeNumber === number)
       ?? (this.openedAccount()?.employeeNumber === number ? this.openedAccount() : null);
     const open = (account: EmployeeAccount | null) => {
-      if (!current()) return;
+      if (!isCurrentRoute()) return;
       if (!account) {
         this.resetEditor();
         this.openedAccount.set(null);
@@ -220,13 +177,13 @@ export class EmployeeScreen {
       open(known);
       return;
     }
-    this.http.get<AccountPage>(this.accountsUrl, { params: { q: number, offset: 0 } }).subscribe({
+    this.api.loadAccounts(number, 0).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (page) => open(page.accounts.find((account) => account.employeeNumber === number) ?? null),
       error: () => open(null),
     });
   }
 
-  leave(): void {
+  resetView(): void {
     this.resetEditor();
     this.clearPerson();
     this.disableTarget.set(null);
@@ -365,11 +322,11 @@ export class EmployeeScreen {
     };
     const { nationalId } = raw;
     if (editor === 'create') {
-      this.mutate(this.http.post(this.accountsUrl, { ...profile, employeeNumber: this.nextEmployeeNumber(), nationalId }), '員工資料已新增；登入帳號正在背景建立。', true, {
+      this.mutate(this.api.createEmployee({ ...profile, employeeNumber: this.nextEmployeeNumber(), nationalId }), '員工資料已新增；登入帳號正在背景建立。', true, {
         409: '員工編號已更新，請關閉後重新開啟新增員工表單。',
       }, true);
     } else {
-      this.mutate(this.http.patch(this.accountUrl(editor), { ...profile, role: raw.role, nationalId }), '員工資料已儲存；登入帳號正在背景同步。', false, {}, true);
+      this.mutate(this.api.updateEmployee(editor, { ...profile, role: raw.role, nationalId }), '員工資料已儲存；登入帳號正在背景同步。', false, {}, true);
     }
   }
 
@@ -382,7 +339,7 @@ export class EmployeeScreen {
   disable(): void {
     const account = this.disableTarget();
     if (!account) return;
-    this.mutate(this.http.delete(this.accountUrl(account)), '員工已停用；登入帳號正在停用。');
+    this.mutate(this.api.disableEmployee(account), '員工已停用；登入帳號正在停用。');
   }
 
   restore(account: EmployeeAccount): void {
@@ -396,7 +353,7 @@ export class EmployeeScreen {
     const account = this.restoreTarget();
     if (!account || this.restoreForm.invalid) return;
     const { nationalId, initialPassword } = this.restoreForm.getRawValue();
-    this.mutate(this.http.post(this.accountUrl(account) + '/restore', { nationalId, initialPassword }),
+    this.mutate(this.api.restoreEmployee(account, { nationalId, initialPassword }),
       '已送出恢復申請；登入帳號正在背景恢復。');
   }
 
@@ -532,7 +489,7 @@ export class EmployeeScreen {
     this.listError.set('');
     const found: EmployeeAccount[] = [];
     const pull = (offset: number) => {
-      this.http.get<AccountPage>(this.accountsUrl, { params: { q: this.appliedQuery, offset } }).subscribe({
+      this.api.loadAccounts(this.appliedQuery, offset).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (page) => {
           if (load !== this.listLoad) return;
           found.push(...page.accounts);
@@ -559,10 +516,11 @@ export class EmployeeScreen {
     const load = ++this.listLoad;
     this.loading.set(true);
     this.listError.set('');
-    this.http.get<AccountPage>(this.accountsUrl, { params: { q: this.appliedQuery, offset } })
+    this.api.loadAccounts(this.appliedQuery, offset)
       .pipe(finalize(() => {
         if (load === this.listLoad) this.loading.set(false);
       }))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
           if (load !== this.listLoad) return;
@@ -663,7 +621,7 @@ export class EmployeeScreen {
   private loadNextEmployeeNumber() {
     this.nextEmployeeNumber.set('');
     this.nextEmployeeNumberError.set(false);
-    this.http.get<{ employeeNumber: string }>(this.accountsUrl + '/next-number').subscribe({
+    this.api.loadNextEmployeeNumber().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ employeeNumber }) => this.nextEmployeeNumber.set(employeeNumber),
       error: () => this.nextEmployeeNumberError.set(true),
     });
@@ -681,18 +639,18 @@ export class EmployeeScreen {
     };
     this.collectReports(number, load, 0, [], finish);
     forkJoin({
-      attendance: this.dutyRows('/api/hrm/attendance'),
-      leave: this.dutyRows('/api/hrm/leave'),
-      overtime: this.dutyRows('/api/hrm/overtime'),
-      trips: this.dutyRows('/api/hrm/trips'),
-    }).subscribe((groups) => {
+      attendance: this.dutyRows('attendance'),
+      leave: this.dutyRows('leave'),
+      overtime: this.dutyRows('overtime'),
+      trips: this.dutyRows('trip'),
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((groups) => {
       if (load === this.personLoad) this.recent.set(this.buildRecent(number, groups));
       finish();
     });
   }
 
   private collectReports(number: string, load: number, offset: number, found: EmployeeAccount[], finish: () => void) {
-    this.http.get<AccountPage>(this.accountsUrl, { params: { q: '', offset } }).subscribe({
+    this.api.loadAccounts('', offset).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (page) => {
         if (load !== this.personLoad) return;
         const next = found.concat(page.accounts.filter((account) => account.managerEmployeeNumber === number));
@@ -711,8 +669,8 @@ export class EmployeeScreen {
     });
   }
 
-  private dutyRows(path: string) {
-    return this.http.get<DutySnippet[]>(path).pipe(catchError(() => of([] as DutySnippet[])));
+  private dutyRows(kind: 'attendance' | 'leave' | 'overtime' | 'trip') {
+    return this.api.loadDutySnippets(kind).pipe(catchError(() => of([] as DutySnippet[])));
   }
 
   private buildRecent(number: string, groups: { attendance: DutySnippet[]; leave: DutySnippet[]; overtime: DutySnippet[]; trips: DutySnippet[] }): RecentLine[] {
@@ -781,16 +739,12 @@ export class EmployeeScreen {
   private refreshOpenedAccount() {
     const number = this.selectedNumber();
     if (!number) return;
-    this.http.get<AccountPage>(this.accountsUrl, { params: { q: number, offset: 0 } }).subscribe({
+    this.api.loadAccounts(number, 0).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (page) => {
         const account = page.accounts.find((item) => item.employeeNumber === number);
         if (account && this.selectedNumber() === number) this.openedAccount.set(account);
       },
     });
-  }
-
-  private accountUrl(account: EmployeeAccount) {
-    return this.accountsUrl + '/' + encodeURIComponent(account.employeeNumber);
   }
 
   private showToast(text: string) {
@@ -804,7 +758,7 @@ export class EmployeeScreen {
     this.saving.set(true);
     this.error.set('');
     this.message.set('');
-    request.pipe(finalize(() => this.saving.set(false))).subscribe({
+    request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.form.reset();
         this.editor.set(null);
