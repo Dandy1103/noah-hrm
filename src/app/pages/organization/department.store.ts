@@ -6,11 +6,11 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
 import { HrmAccess } from '../../core/hrm-access';
-import { HrmApiService } from '../../core/hrm-api.service';
 import { HrmDirectory } from '../../core/hrm-directory';
 import type { Department } from '../../core/hrm-directory';
-import type { DepartmentPayload } from '../../core/hrm.model';
 import { HRM_ROOT, hrmScreenFromLocation, type HrmView } from '../../core/hrm-location';
+import { DepartmentApiService } from './department-api.service';
+import type { DepartmentPayload } from './department.model';
 
 interface OrganizationRow {
   department: Department;
@@ -25,7 +25,7 @@ interface HeadPerson {
 
 @Injectable({ providedIn: 'root' })
 export class DepartmentStore {
-  private readonly api = inject(HrmApiService);
+  private readonly api = inject(DepartmentApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder).nonNullable;

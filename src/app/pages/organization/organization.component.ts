@@ -1,8 +1,8 @@
 import { NoahButtonComponent, NoahIconButtonComponent, NoahPageHeadingComponent, NoahTableComponent, NoahTreeIndentDirective } from '@dandy1103/ui';
 import { Component, inject } from '@angular/core';
-import { DepartmentDialogComponent } from '../department-dialog/department-dialog.component';
-import { DepartmentStore } from '../department.store';
-import { hrmScreenFromLocation } from '../../../core/hrm-location';
+import { DepartmentDialogComponent } from './department-dialog/department-dialog.component';
+import { DepartmentStore } from './department.store';
+import { hrmScreenFromLocation } from '../../core/hrm-location';
 
 @Component({
   selector: 'app-organization',

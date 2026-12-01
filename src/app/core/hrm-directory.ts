@@ -2,14 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HrmAccess } from './hrm-access';
-import { HrmApiService } from './hrm-api.service';
+import { HrmDirectoryApiService } from './hrm-directory-api.service';
 import type { Department, PersonOption } from './hrm.model';
 
 export type { Department, PersonOption } from './hrm.model';
 
 @Injectable({ providedIn: 'root' })
 export class HrmDirectory {
-  private readonly api = inject(HrmApiService);
+  private readonly api = inject(HrmDirectoryApiService);
   private readonly access = inject(HrmAccess);
   private readonly destroyRef = inject(DestroyRef);
   private readonly departmentLoaded: Array<() => void> = [];

@@ -7,9 +7,10 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NoahButtonComponent, NoahDatePickerComponent, NoahIconButtonComponent, NoahInputComponent, NoahSelectComponent, NoahTableComponent } from '@dandy1103/ui';
 import type { NoahSelectOption } from '@dandy1103/ui';
-import { HrmApiService } from '../../../core/hrm-api.service';
 import { HRM_ROOT, type DutyKind } from '../../../core/hrm-location';
-import type { DutyRecord, PersonOption } from '../../../core/hrm.model';
+import type { PersonOption } from '../../../core/hrm.model';
+import { DutyApiService } from '../duty-api.service';
+import type { DutyRecord } from '../duty.model';
 
 @Component({
   selector: 'app-duty-board',
@@ -18,7 +19,7 @@ import type { DutyRecord, PersonOption } from '../../../core/hrm.model';
   templateUrl: './duty-board.component.html',
 })
 export class DutyBoardComponent implements OnChanges, OnDestroy {
-  private readonly api = inject(HrmApiService);
+  private readonly api = inject(DutyApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder).nonNullable;

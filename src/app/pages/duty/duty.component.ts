@@ -1,18 +1,18 @@
 import { NoahPageHeadingComponent, type NoahBreadcrumb } from '@dandy1103/ui';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { HrmDirectory } from '../../../core/hrm-directory';
-import { HRM_ROOT, type DutyKind } from '../../../core/hrm-location';
-import { DutyBoardComponent } from '../duty-board/duty-board.component';
+import { HrmDirectory } from '../../core/hrm-directory';
+import { HRM_ROOT, type DutyKind } from '../../core/hrm-location';
+import { DutyBoardComponent } from './duty-board/duty-board.component';
 
 @Component({
-  selector: 'app-duty-page',
+  selector: 'app-duty',
   standalone: true,
   imports: [NoahPageHeadingComponent, DutyBoardComponent],
-  templateUrl: './duty-page.component.html',
+  templateUrl: './duty.component.html',
   host: { class: 'u-block' },
 })
-export class DutyPageComponent {
+export class DutyComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly directory = inject(HrmDirectory);
   private readonly url = this.route.snapshot.url.map((segment) => segment.path);

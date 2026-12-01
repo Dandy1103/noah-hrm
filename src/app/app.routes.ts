@@ -2,16 +2,16 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { createNoahRemoteRoutes } from '@dandy1103/ui';
 import { createSessionCheck } from '@dandy1103/common';
-import { DutyPageComponent } from './pages/duty/duty-page/duty-page.component';
-import { EmployeesComponent } from './pages/employees/employees/employees.component';
-import { OrganizationComponent } from './pages/organization/organization/organization.component';
+import { DutyComponent } from './pages/duty/duty.component';
+import { EmployeesComponent } from './pages/employees/employees.component';
+import { OrganizationComponent } from './pages/organization/organization.component';
 import { HrmAccess } from './core/hrm-access';
 import { HRM_ROOT, hrmPageQuery, hrmSectionFromLocation } from './core/hrm-location';
 
 const dutyRoutes = ['attendance', 'leave', 'overtime', 'trip'].flatMap((kind) => [
-  { path: `${kind}/new`, component: DutyPageComponent },
-  { path: `${kind}/:recordId/edit`, component: DutyPageComponent },
-  { path: kind, component: DutyPageComponent },
+  { path: `${kind}/new`, component: DutyComponent },
+  { path: `${kind}/:recordId/edit`, component: DutyComponent },
+  { path: kind, component: DutyComponent },
 ]);
 
 export const signedIn = createSessionCheck({ reuseResult: true, redirectOnNetworkError: true });

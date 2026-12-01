@@ -7,20 +7,20 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, catchError, debounceTime, finalize, forkJoin, of } from 'rxjs';
 import { HrmAccess } from '../../core/hrm-access';
-import { HrmApiService } from '../../core/hrm-api.service';
 import { HrmDirectory } from '../../core/hrm-directory';
 import type { Department } from '../../core/hrm-directory';
+import { HRM_ROOT, hrmPageOffset, hrmPageQuery, hrmScreenFromLocation, type HrmView } from '../../core/hrm-location';
+import { EmployeeApiService } from './employee-api.service';
 import type {
   AccountPage,
   DutySnippet,
   EmployeeAccount,
   RecentLine,
-} from '../../core/hrm.model';
-import { HRM_ROOT, hrmPageOffset, hrmPageQuery, hrmScreenFromLocation, type HrmView } from '../../core/hrm-location';
+} from './employee.model';
 
 @Injectable({ providedIn: 'root' })
 export class EmployeeStore {
-  private readonly api = inject(HrmApiService);
+  private readonly api = inject(EmployeeApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
