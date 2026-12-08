@@ -68,46 +68,9 @@
 } @else if (records().length === 0) {
   <p class="empty">還沒有{{ title() }}紀錄。</p>
 } @else {
-  <noah-table variant="list">
-    <table [attr.aria-label]="title()">
-      <thead>
-        <tr>
-          @switch (kind) {
-            @case ('attendance') {
-              <th>日期</th>
-              <th>員工</th>
-              <th>上班</th>
-              <th>下班</th>
-              <th>備註</th>
-            }
-            @case ('leave') {
-              <th>員工</th>
-              <th>假別</th>
-              <th>開始</th>
-              <th>結束</th>
-              <th>天數</th>
-              <th>備註</th>
-            }
-            @case ('overtime') {
-              <th>日期</th>
-              <th>員工</th>
-              <th>開始</th>
-              <th>結束</th>
-              <th>時數</th>
-              <th>事由</th>
-            }
-            @case ('trip') {
-              <th>員工</th>
-              <th>地點</th>
-              <th>開始</th>
-              <th>結束</th>
-              <th>事由</th>
-            }
-          }
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
+  <noah-table variant="list" [ariaLabel]="title()">
+    <noah-table-header [columns]="tableHeaders()" />
+    <tbody>
         @for (record of records(); track record.id) {
           <tr>
             @switch (kind) {
@@ -151,7 +114,6 @@
           </tr>
         }
       </tbody>
-    </table>
   </noah-table>
   @if (records().length === 200) {
     <p class="hint">顯示最近 200 筆。</p>

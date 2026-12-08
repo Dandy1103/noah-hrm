@@ -25,17 +25,9 @@
           } @else if (store.departments().length === 0) {
             <p class="empty">還沒有部門。</p>
           } @else {
-            <noah-table variant="list">
-              <table aria-label="部門">
-                <thead>
-                  <tr>
-                    <th scope="col">部門</th>
-                    <th scope="col">主管</th>
-                    <th scope="col">人數</th>
-                    <th scope="col">操作</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <noah-table variant="list" ariaLabel="部門">
+              <noah-table-header [columns]="tableHeaders" />
+              <tbody>
                   @for (row of store.organizationRows(); track row.department.departmentId) {
                     <tr>
                       <td><span [noahTreeIndent]="row.depth">{{ row.department.name }}</span></td>
@@ -52,7 +44,6 @@
                     </tr>
                   }
                 </tbody>
-              </table>
             </noah-table>
           }
     </main>

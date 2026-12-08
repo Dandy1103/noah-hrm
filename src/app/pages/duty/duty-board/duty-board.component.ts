@@ -5,7 +5,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { NoahButtonComponent, NoahDatePickerComponent, NoahIconButtonComponent, NoahInputComponent, NoahSelectComponent, NoahTableComponent } from '@dandy1103/ui';
+import {
+  NoahButtonComponent,
+  NoahDatePickerComponent,
+  NoahIconButtonComponent,
+  NoahInputComponent,
+  NoahSelectComponent,
+  NoahTableComponent,
+  NoahTableHeaderComponent,
+} from '@dandy1103/ui';
 import type { NoahSelectOption } from '@dandy1103/ui';
 import { HRM_ROOT, type DutyKind } from '../../../core/hrm-location';
 import type { PersonOption } from '../../../core/hrm.model';
@@ -15,7 +23,16 @@ import type { DutyRecord } from '../duty.model';
 @Component({
   selector: 'app-duty-board',
   standalone: true,
-  imports: [ReactiveFormsModule, NoahButtonComponent, NoahIconButtonComponent, NoahInputComponent, NoahDatePickerComponent, NoahSelectComponent, NoahTableComponent],
+  imports: [
+    ReactiveFormsModule,
+    NoahButtonComponent,
+    NoahIconButtonComponent,
+    NoahInputComponent,
+    NoahDatePickerComponent,
+    NoahSelectComponent,
+    NoahTableComponent,
+    NoahTableHeaderComponent,
+  ],
   templateUrl: './duty-board.component.html',
 })
 export class DutyBoardComponent implements OnChanges, OnDestroy {
@@ -88,6 +105,13 @@ export class DutyBoardComponent implements OnChanges, OnDestroy {
     if (this.kind === 'overtime') return '加班';
     if (this.kind === 'trip') return '出差';
     return '出勤';
+  }
+
+  tableHeaders(): string[] {
+    if (this.kind === 'leave') return ['員工', '假別', '開始', '結束', '天數', '備註', '操作'];
+    if (this.kind === 'overtime') return ['日期', '員工', '開始', '結束', '時數', '事由', '操作'];
+    if (this.kind === 'trip') return ['員工', '地點', '開始', '結束', '事由', '操作'];
+    return ['日期', '員工', '上班', '下班', '備註', '操作'];
   }
 
   staff(): PersonOption[] {

@@ -31,74 +31,19 @@
                 </div>
               </section>
             } @else {
-              <table class="noah-data-table noah-data-table--key-value">
-                <tbody>
-                  <tr>
-                    <th scope="row">姓名</th>
-                    <td colspan="3">{{ store.personName(account) }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">部門</th>
-                    <td>{{ account.department || '—' }}</td>
-                    <th scope="row">職稱</th>
-                    <td>{{ account.jobTitle || '—' }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">雇用型態</th>
-                    <td>{{ store.employmentLabel(account.employmentType) }}</td>
-                    <th scope="row">到職日</th>
-                    <td>{{ store.formatDate(account.hiredOn) }}@if (account.hiredOn) {（{{ store.tenureLabel(account.hiredOn) }}）}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">生日</th>
-                    <td>{{ store.formatDate(account.bornOn) }}@if (store.ageLabel(account.bornOn)) {（{{ store.ageLabel(account.bornOn) }}）}</td>
-                    <th scope="row">直屬主管</th>
-                    <td>{{ account.managerName || '—' }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">權限</th>
-                    <td>{{ store.roleLabel(account.role) }}</td>
-                    <th scope="row">電子郵件</th>
-                    <td>{{ account.email || '—' }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">上級部門</th>
-                    <td>{{ store.personDepartment(account)?.parentName || '—' }}</td>
-                    <th scope="row">部門主管</th>
-                    <td>{{ store.personDepartment(account)?.headName || '—' }}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">部門人數</th>
-                    <td colspan="3">{{ store.personDepartment(account)?.employeeCount ?? '—' }}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <noah-table variant="key-value" ariaLabel="員工基本資料">
+                <noah-table-fields [rows]="personFields()" />
+              </noah-table>
               <h3>直屬部下</h3>
               @if (store.personLoading() && store.reports().length === 0) {
                 <noah-spinner label="讀取中" />
               } @else if (store.reports().length === 0) {
                 <p class="hint">沒有直屬部下。</p>
               } @else {
-                <table class="noah-data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">員工編號</th>
-                      <th scope="col">姓名</th>
-                      <th scope="col">職稱</th>
-                      <th scope="col">狀態</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (report of store.reports(); track report.employeeNumber) {
-                      <tr>
-                        <td>{{ report.employeeNumber }}</td>
-                        <td><a class="noah-text-link" [routerLink]="store.personRoute(report)">{{ report.displayName }}</a></td>
-                        <td>{{ report.jobTitle || '—' }}</td>
-                        <td>{{ report.status === 'inactive' ? '已停用' : '在職' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                <noah-table variant="list" ariaLabel="直屬部下">
+                  <noah-table-header [columns]="reportsHeaders" />
+                  <noah-table-rows [rows]="reportRows()" />
+                </noah-table>
               }
               <h3>近期</h3>
               @if (store.personLoading() && store.recent().length === 0) {
@@ -106,24 +51,10 @@
               } @else if (store.recent().length === 0) {
                 <p class="hint">還沒有出勤、請假、加班或出差。</p>
               } @else {
-                <table class="noah-data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">類型</th>
-                      <th scope="col">日期</th>
-                      <th scope="col">內容</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (line of store.recent(); track $index) {
-                      <tr>
-                        <td>{{ line.kind }}</td>
-                        <td>{{ line.when }}</td>
-                        <td>{{ line.detail }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                <noah-table variant="list" ariaLabel="近期紀錄">
+                  <noah-table-header [columns]="recentHeaders" />
+                  <noah-table-rows [rows]="recentRows()" />
+                </noah-table>
               }
             }
             @if (store.restoreTarget()) {
@@ -150,19 +81,13 @@
             @if (store.listError()) {
               <p class="error" role="alert">{{ store.listError() }}</p>
             } @else {
-              <noah-table variant="list" density="comfortable" [rowsPerPage]="store.pageSize()">
-                <table aria-label="員工名冊">
-                  <thead>
-                    <tr>
-                      <th scope="col">員工編號</th>
-                      <th scope="col">姓名</th>
-                      <th scope="col">部門</th>
-                      <th scope="col">職稱</th>
-                      <th scope="col">狀態</th>
-                      @if (store.canManage()) { <th scope="col">操作</th> }
-                    </tr>
-                  </thead>
-                  <tbody>
+              <noah-table
+                variant="list"
+                density="comfortable"
+                [rowsPerPage]="store.pageSize()"
+                ariaLabel="員工名冊">
+                <noah-table-header [columns]="store.listHeaders()" />
+                <tbody>
                     @if (store.loading()) {
                       <tr class="is-empty">
                         <td [attr.colspan]="store.listColumnCount()">
@@ -204,7 +129,6 @@
                       }
                     }
                   </tbody>
-                </table>
               </noah-table>
             }
             <noah-pager

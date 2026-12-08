@@ -229,6 +229,12 @@ export class EmployeeStore {
     return this.canManage() ? 6 : 5;
   }
 
+  listHeaders(): string[] {
+    const headers = ['員工編號', '姓名', '部門', '職稱', '狀態'];
+    if (this.canManage()) headers.push('操作');
+    return headers;
+  }
+
   goListPage(page: number): void {
     if (this.loading()) return;
     const size = this.pageSize();
