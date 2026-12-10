@@ -1,45 +1,42 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, EventEmitter, Input, OnChanges, OnDestroy, Output, inject, signal } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { NoahButtonComponent, NoahDatePickerComponent, NoahIconButtonComponent, NoahInputComponent, NoahSelectComponent, NoahTableComponent } from '@dandy1103/ui';
+import {
+  NoahButtonComponent,
+  NoahDatePickerComponent,
+  NoahIconButtonComponent,
+  NoahInputComponent,
+  NoahSelectComponent,
+  NoahTableComponent,
+  NoahTableHeaderComponent,
+} from '@dandy1103/ui';
 import type { NoahSelectOption } from '@dandy1103/ui';
 import { HRM_ROOT, type DutyKind } from '../../../core/hrm-location';
-
-interface PersonOption {
-  employeeNumber: string;
-  displayName: string;
-  status: 'active' | 'inactive';
-}
-
-interface DutyRecord {
-  id: number;
-  employeeNumber: string;
-  displayName: string;
-  workDate: string | null;
-  clockIn: string | null;
-  clockOut: string | null;
-  note: string | null;
-  leaveType: string | null;
-  startsOn: string | null;
-  endsOn: string | null;
-  startsAt: string | null;
-  endsAt: string | null;
-  reason: string | null;
-  place: string | null;
-}
+import type { PersonOption } from '../../../core/hrm.model';
+import { DutyApiService } from '../duty-api.service';
+import type { DutyRecord } from '../duty.model';
 
 @Component({
   selector: 'app-duty-board',
   standalone: true,
-  imports: [ReactiveFormsModule, NoahButtonComponent, NoahIconButtonComponent, NoahInputComponent, NoahDatePickerComponent, NoahSelectComponent, NoahTableComponent],
+  imports: [
+    ReactiveFormsModule,
+    NoahButtonComponent,
+    NoahIconButtonComponent,
+    NoahInputComponent,
+    NoahDatePickerComponent,
+    NoahSelectComponent,
+    NoahTableComponent,
+    NoahTableHeaderComponent,
+  ],
   templateUrl: './duty-board.component.html',
 })
 export class DutyBoardComponent implements OnChanges, OnDestroy {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(DutyApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
@@ -108,6 +105,13 @@ export class DutyBoardComponent implements OnChanges, OnDestroy {
     if (this.kind === 'overtime') return '加班';
     if (this.kind === 'trip') return '出差';
     return '出勤';
+  }
+
+  tableHeaders(): string[] {
+    if (this.kind === 'leave') return ['員工', '假別', '開始', '結束', '天數', '備註', '操作'];
+    if (this.kind === 'overtime') return ['日期', '員工', '開始', '結束', '時數', '事由', '操作'];
+    if (this.kind === 'trip') return ['員工', '地點', '開始', '結束', '事由', '操作'];
+    return ['日期', '員工', '上班', '下班', '備註', '操作'];
   }
 
   staff(): PersonOption[] {
@@ -247,10 +251,9 @@ export class DutyBoardComponent implements OnChanges, OnDestroy {
     }
     const editor = this.editor();
     if (editor === null) return;
-    const url = editor === 'create' ? this.path() : `${this.path()}/${editor.id}`;
     const request = editor === 'create'
-      ? this.http.post(url, this.payload())
-      : this.http.patch(url, this.payload());
+      ? this.api.createDutyRecord(this.kind, this.payload())
+      : this.api.updateDutyRecord(this.kind, editor.id, this.payload());
     this.saving.set(true);
     this.error.set('');
     this.message.set('');
@@ -275,7 +278,7 @@ export class DutyBoardComponent implements OnChanges, OnDestroy {
     this.saving.set(true);
     this.error.set('');
     this.message.set('');
-    this.http.delete(`${this.path()}/${target.id}`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.deleteDutyRecord(this.kind, target.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
         this.deleteTarget.set(null);
@@ -302,7 +305,7 @@ export class DutyBoardComponent implements OnChanges, OnDestroy {
     this.request?.unsubscribe();
     this.loading.set(true);
     this.listError.set('');
-    this.request = this.http.get<DutyRecord[]>(this.path()).subscribe({
+    this.request = this.api.loadDutyRecords(this.kind).subscribe({
       next: (rows) => {
         if (kind !== this.kind) return;
         this.records.set(rows);
@@ -318,13 +321,6 @@ export class DutyBoardComponent implements OnChanges, OnDestroy {
         this.listError.set(this.failure(error, `無法讀取${this.title()}，請稍後重新整理。`));
       },
     });
-  }
-
-  private path(): string {
-    if (this.kind === 'leave') return '/api/hrm/leave';
-    if (this.kind === 'overtime') return '/api/hrm/overtime';
-    if (this.kind === 'trip') return '/api/hrm/trips';
-    return '/api/hrm/attendance';
   }
 
   private payload(): Record<string, string> {

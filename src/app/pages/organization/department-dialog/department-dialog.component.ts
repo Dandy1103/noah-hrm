@@ -1,7 +1,7 @@
 import { NoahButtonComponent, NoahDialogComponent, NoahInputComponent, NoahSelectComponent } from '@dandy1103/ui';
 import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { DepartmentScreen } from '../department-screen';
+import { DepartmentStore } from '../department.store';
 
 @Component({
   selector: 'app-department-dialog',
@@ -11,5 +11,5 @@ import { DepartmentScreen } from '../department-screen';
   host: { class: 'u-block' },
 })
 export class DepartmentDialogComponent {
-  readonly screen = inject(DepartmentScreen);
+  readonly store = inject(DepartmentStore);
 }

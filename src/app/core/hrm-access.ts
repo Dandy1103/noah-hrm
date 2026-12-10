@@ -1,10 +1,14 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { signedIn } from '../require-session';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HrmAccessApiService } from './hrm-access-api.service';
+
+export type HrmRemoteState = 'loading' | 'ready' | 'login' | 'forbidden' | 'error';
 
 @Injectable({ providedIn: 'root' })
 export class HrmAccess {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(HrmAccessApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly loginParams = new URLSearchParams(location.search);
   private started = false;
 
@@ -14,18 +18,22 @@ export class HrmAccess {
     next: this.signInError || this.signedOut ? this.loginParams.get('next') ?? '/' : location.pathname + location.search,
   });
   readonly access = signal<'loading' | 'allowed' | 'signed-out' | 'denied' | 'unavailable'>('loading');
+  readonly loadState = computed<HrmRemoteState>(() => {
+    const state = this.access();
+    if (state === 'allowed') return 'ready';
+    if (state === 'signed-out') return 'login';
+    if (state === 'denied') return 'forbidden';
+    if (state === 'unavailable') return 'error';
+    return 'loading';
+  });
   readonly canManage = signal(false);
   readonly displayName = signal('');
   readonly accessError = signal('請稍後重新整理。');
 
-  constructor() {
-    void signedIn();
-  }
-
   start(onAllowed: () => void): void {
     if (this.started) return;
     this.started = true;
-    this.http.get<{ canManage: boolean }>('/api/hrm/access').subscribe({
+    this.api.loadCapabilities().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (capabilities) => {
         this.canManage.set(capabilities.canManage);
         this.access.set('allowed');
@@ -48,10 +56,10 @@ export class HrmAccess {
   }
 
   loadDisplayName(): void {
-    this.http.get<{ displayName: string }>('/api/me/employee').subscribe({
+    this.api.loadEmployeeDisplayName().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (employee) => this.displayName.set(employee.displayName),
       error: () => {
-        this.http.get<{ displayName: string }>('/api/session').subscribe({
+        this.api.loadSessionDisplayName().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: (user) => this.displayName.set(user.displayName),
           error: () => this.displayName.set(''),
         });

@@ -1,0 +1,55 @@
+<main>
+        @if (store.error() && !store.departmentEditor()) { <p class="error" role="alert">{{ store.error() }}</p> }
+        @if (store.peopleError()) {
+          <p class="error" role="alert">{{ store.peopleError() }}</p>
+        }
+
+          <noah-page-heading title="組織架構" [breadcrumbs]="store.breadcrumbs()" />
+          <div class="u-flex u-justify-end u-mb-sm">
+            <noah-button type="button" size="small" variant="primary" message="新增部門" (click)="store.openDepartmentEditor()" [disabled]="store.saving()"></noah-button>
+          </div>
+          @if (store.deleteDepartmentTarget(); as department) {
+            <section class="noah-panel u-mb-md u-max-w-form">
+              <h2>刪除 {{ department.name }}？</h2>
+              <p>刪除後無法復原。仍有員工或下層部門時不能刪。</p>
+              <div class="u-flex u-flex-wrap u-gap-sm">
+                <noah-button type="button" variant="danger" message="確認刪除" (click)="store.deleteDepartment()" [disabled]="store.saving()"></noah-button>
+                <noah-button type="button" variant="secondary" message="取消" (click)="store.deleteDepartmentTarget.set(null)" [disabled]="store.saving()"></noah-button>
+              </div>
+            </section>
+          }
+          @if (store.departmentListError()) {
+            <p class="error" role="alert">{{ store.departmentListError() }}</p>
+          } @else if (store.departmentLoading()) {
+            <p class="empty" role="status">讀取部門中…</p>
+          } @else if (store.departments().length === 0) {
+            <p class="empty">還沒有部門。</p>
+          } @else {
+            <noah-table variant="list" ariaLabel="部門">
+              <noah-table-header [columns]="tableHeaders" />
+              <tbody>
+                  @for (row of store.organizationRows(); track row.department.departmentId) {
+                    <tr>
+                      <td><span [noahTreeIndent]="row.depth">{{ row.department.name }}</span></td>
+                      <td>{{ row.department.headName || '—' }}</td>
+                      <td>{{ row.department.employeeCount }}</td>
+                      <td>
+                        <div class="u-flex u-flex-wrap u-gap-sm">
+                          <noah-icon-button icon="edit" label="修改" (click)="store.openDepartmentEditor(row.department)" [disabled]="store.saving()"></noah-icon-button>
+                          @if (store.canDeleteDepartment(row.department)) {
+                            <noah-icon-button icon="delete" label="刪除" variant="danger" (click)="store.confirmDeleteDepartment(row.department)" [disabled]="store.saving()"></noah-icon-button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+            </noah-table>
+          }
+    </main>
+    @if (store.departmentEditor()) {
+      <app-department-dialog />
+    }
+    @if (store.message()) {
+      <p class="noah-toast" role="status">{{ store.message() }}</p>
+    }
