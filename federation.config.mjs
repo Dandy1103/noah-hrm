@@ -1,4 +1,4 @@
-const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
+import { withNativeFederation, shareAll } from '@angular-architects/native-federation/config';
 
 const shared = shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' });
 const skip = [
@@ -9,13 +9,9 @@ const skip = [
   'rxjs/webSocket',
 ];
 
-const config = withNativeFederation({
+export default withNativeFederation({
   name: 'noah-hrm',
-  exposes: {
-    './routes': './src/app/app.routes.ts',
-  },
+  exposes: { './routes': './src/app/app.routes.ts' },
   shared,
   skip,
 });
-
-module.exports = config;

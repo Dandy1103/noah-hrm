@@ -16,7 +16,11 @@
 			"architect": {
 				"build": {
 					"builder": "@angular-architects/native-federation:build",
-					"options": {},
+					"options": {
+						"entryPoints": ["src\\main.ts"],
+						"projectName": "noah-hrm",
+						"tsConfig": "tsconfig.federation.json"
+					},
 					"configurations": {
 						"production": {
 							"target": "noah-hrm:esbuild:production"
@@ -34,7 +38,10 @@
 						"target": "noah-hrm:serve-original:development",
 						"rebuildDelay": 0,
 						"dev": true,
-						"port": 0
+						"port": 0,
+						"entryPoints": ["src\\main.ts"],
+						"projectName": "noah-hrm",
+						"tsConfig": "tsconfig.federation.json"
 					}
 				},
 				"extract-i18n": {
