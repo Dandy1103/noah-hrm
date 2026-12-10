@@ -17,7 +17,7 @@
 				"build": {
 					"builder": "@angular-architects/native-federation:build",
 					"options": {
-						"entryPoints": ["src\\main.ts"],
+						"entryPoints": ["src/main.ts"],
 						"projectName": "noah-hrm",
 						"tsConfig": "tsconfig.federation.json"
 					},
@@ -39,7 +39,7 @@
 						"rebuildDelay": 0,
 						"dev": true,
 						"port": 0,
-						"entryPoints": ["src\\main.ts"],
+						"entryPoints": ["src/main.ts"],
 						"projectName": "noah-hrm",
 						"tsConfig": "tsconfig.federation.json"
 					}
