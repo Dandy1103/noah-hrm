@@ -45,9 +45,9 @@
 					}
 				},
 				"extract-i18n": {
-					"builder": "@angular-devkit/build-angular:extract-i18n",
+          "builder": "@angular/build:extract-i18n",
 					"options": {
-						"buildTarget": "noah-hrm:build"
+						"buildTarget": "noah-hrm:esbuild:production"
 					}
 				},
 				"esbuild": {
@@ -96,7 +96,7 @@
 					"defaultConfiguration": "production"
 				},
 				"serve-original": {
-					"builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
 					"options": {
 						"proxyConfig": "proxy.conf.mjs",
 						"port": 4301
