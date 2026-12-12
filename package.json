@@ -28,10 +28,10 @@
     "zone.js": "^0.16.4"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^22.3.1",
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.3",
+    "@angular/localize": "^22.3.3",
     "@eslint/js": "^9.39.5",
     "angular-eslint": "^22.8.0",
     "eslint": "^9.39.5",
