@@ -7,6 +7,7 @@ import { EmployeesComponent } from './pages/employees/employees.component';
 import { OrganizationComponent } from './pages/organization/organization.component';
 import { HrmAccess } from './core/hrm-access';
 import { HRM_ROOT, hrmPageQuery, hrmSectionFromLocation } from './core/hrm-location';
+import { HrmDirectory } from './core/hrm-directory';
 
 const dutyRoutes = ['attendance', 'leave', 'overtime', 'trip'].flatMap((kind) => [
   { path: `${kind}/new`, component: DutyComponent },
@@ -45,6 +46,12 @@ const routes: Routes = [
 
 export const remoteRoutes = createNoahRemoteRoutes(routes, () => {
   const access = inject(HrmAccess);
+  const directory = inject(HrmDirectory);
+  access.start(() => {
+    if (!access.canManage()) return;
+    directory.loadDepartments();
+    directory.loadPeople();
+  });
   return {
     state: access.loadState,
     loadingMessage: '正在確認人資權限…',
