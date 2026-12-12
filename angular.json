@@ -51,7 +51,7 @@
 					}
 				},
 				"esbuild": {
-					"builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
 					"options": {
 						"outputPath": "dist/noah-hrm",
 						"index": "src/index.html",
